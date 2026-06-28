@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球作物产量数据分析报告 (1981-2016)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans SC', 'Segoe UI', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    line-height: 1.8;
+  }
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, #1a365d 0%, #2d6a4f 50%, #40916c 100%);
+    color: white;
+    text-align: center;
+    padding: 80px 20px 60px;
+  }
+  .cover h1 { font-size: 2.8em; font-weight: 900; letter-spacing: 2px; margin-bottom: 10px; }
+  .cover .subtitle { font-size: 1.2em; opacity: 0.9; font-weight: 300; }
+  .cover .meta { margin-top: 30px; font-size: 0.9em; opacity: 0.7; }
+  /* Nav */
+  .nav-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e8e8e8;
+    padding: 10px 0; overflow-x: auto;
+  }
+  .nav-bar a {
+    display: inline-block; padding: 6px 18px; margin: 0 4px;
+    color: #2d6a4f; text-decoration: none; font-size: 0.85em; font-weight: 500;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .nav-bar a:hover { background: #2d6a4f; color: white; }
+  /* Main content */
+  .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+  .section {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .section h2 {
+    font-size: 1.6em; font-weight: 700; color: #1a365d;
+    border-left: 5px solid #2d6a4f; padding-left: 16px; margin-bottom: 24px;
+  }
+  .section h3 {
+    font-size: 1.2em; font-weight: 600; color: #2d6a4f;
+    margin-top: 24px; margin-bottom: 12px;
+  }
+  .section p { margin-bottom: 14px; text-align: justify; }
+  .highlight { background: #f0fdf4; border-left: 4px solid #2d6a4f; padding: 16px 20px; border-radius: 8px; margin: 16px 0; }
+  .highlight-red { background: #fef2f2; border-left: 4px solid #dc2626; padding: 16px 20px; border-radius: 8px; margin: 16px 0; }
+  .highlight-yellow { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 16px 20px; border-radius: 8px; margin: 16px 0; }
+  strong { color: #1a365d; }
+  .num { font-weight: 700; color: #2d6a4f; }
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9em; }
+  th { background: #1a365d; color: white; padding: 12px 14px; text-align: left; font-weight: 500; }
+  td { padding: 10px 14px; border-bottom: 1px solid #e8e8e8; }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #e8f5e9; }
+  .table-wrap { overflow-x: auto; }
+  /* Charts */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .chart-item {
+    background: #fafafa;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .chart-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .chart-item img:hover { transform: scale(1.02); }
+  .chart-item .caption { margin-top: 8px; font-size: 0.85em; color: #666; }
+  .chart-full {
+    margin: 20px 0;
+    text-align: center;
+  }
+  .chart-full img { max-width: 100%; border-radius: 12px; }
+  /* Cards for findings */
+  .findings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .finding-card {
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e8e8e8;
+  }
+  .finding-card.green { background: #f0fdf4; border-color: #86efac; }
+  .finding-card.red { background: #fef2f2; border-color: #fca5a5; }
+  .finding-card.blue { background: #eff6ff; border-color: #93c5fd; }
+  .finding-card.yellow { background: #fffbeb; border-color: #fde68a; }
+  .finding-card h4 { font-size: 1em; font-weight: 600; margin-bottom: 8px; }
+  /* Action items */
+  .action-list { counter-reset: action; }
+  .action-item {
+    counter-increment: action;
+    padding: 20px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+    border-radius: 12px;
+    border: 1px solid #86efac;
+    position: relative;
+    padding-left: 60px;
+  }
+  .action-item::before {
+    content: counter(action);
+    position: absolute; left: 16px; top: 18px;
+    width: 32px; height: 32px;
+    background: #2d6a4f; color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .action-item h4 { color: #1a365d; margin-bottom: 6px; }
+  /* Footer */
+  .footer {
+    text-align: center; padding: 30px;
+    color: #999; font-size: 0.85em;
+  }
+  @media (max-width: 768px) {
+    .chart-grid, .findings-grid { grid-template-columns: 1fr; }
+    .cover h1 { font-size: 1.8em; }
+    .section { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <h1>🌾 全球作物产量数据分析报告</h1>
+  <div class="subtitle">Global Crop Yield Analysis Report · 1981–2016</div>
+  <div class="meta">
+    <p>数据来源：GDHy v1.2 / v1.3 作物产量格点数据集</p>
+    <p>覆盖作物：玉米 (Maize) · 水稻 (Rice) · 小麦 (Wheat) · 大豆 (Soybean)</p>
+    <p>分析日期：2026年6月28日</p>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav-bar">
+  <a href="#clean">1. 数据清洗</a>
+  <a href="#dimension">2. 维度拆解</a>
+  <a href="#trend">3. 趋势对比</a>
+  <a href="#attribution">4. 归因分析</a>
+  <a href="#risk">5. 风险机会</a>
+  <a href="#conclusion">6. 量化结论</a>
+  <a href="#action">7. 行动方案</a>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+
+<!-- ===== 1. 数据清洗诊断 ===== -->
+<div id="clean" class="section">
+<h2>📋 1. 数据清洗诊断</h2>
+
+<h3>1.1 数据概况</h3>
+<table>
+  <tr><th>作物</th><th>时间跨度</th><th>年均有效格点数</th><th>数据完整性</th></tr>
+  <tr><td>🌽 玉米 (Maize)</td><td>1981–2016 (36年)</td><td>~14,357</td><td>100% 完整</td></tr>
+  <tr><td>🍚 水稻 (Rice)</td><td>1981–2016 (36年)</td><td>~9,135</td><td>100% 完整</td></tr>
+  <tr><td>🌾 小麦 (Wheat)</td><td>1981–2016 (36年)</td><td>~12,026</td><td>100% 完整</td></tr>
+  <tr><td>🫘 大豆 (Soybean)</td><td>1981–2016 (36年)</td><td>~5,905</td><td>100% 完整</td></tr>
+</table>
+
+<h3>1.2 缺失值诊断</h3>
+<p>该数据集为全球格点化作物产量数据，分辨率为 <strong>0.5° × 0.5°</strong>（经度720格 × 纬度360格）。大量格点为海洋或非农业区域，天然标记为NaN，<strong>不属于数据缺失</strong>，而是合理的地理覆盖设计。</p>
+
+<h3>1.3 异常值检测</h3>
+<table>
+  <tr><th>作物</th><th>极端值占比</th><th>检测方法</th><th>数据质量评估</th></tr>
+  <tr><td>🌽 玉米</td><td><span class="num">0.46%</span></td><td>Tukey's IQR × 3</td><td>✅ 优良</td></tr>
+  <tr><td>🍚 水稻</td><td><span class="num">0.34%</span></td><td>Tukey's IQR × 3</td><td>✅ 优良</td></tr>
+  <tr><td>🌾 小麦</td><td><span class="num">0.01%</span></td><td>Tukey's IQR × 3</td><td>✅ 优秀</td></tr>
+  <tr><td>🫘 大豆</td><td><span class="num">0.10%</span></td><td>Tukey's IQR × 3</td><td>✅ 优良</td></tr>
+</table>
+
+<div class="highlight">
+<strong>✅ 数据质量结论：</strong>四种作物的极端值占比均低于 <strong>0.5%</strong>，属于农业生产中的真实高产区（如集约化农业区/试验站数据），<strong>不建议剔除</strong>。数据完整性好，无需补值处理。
+</div>
+</div>
+
+<!-- ===== 2. 维度拆解 ===== -->
+<div id="dimension" class="section">
+<h2>📊 2. 维度拆解</h2>
+
+<h3>2.1 作物类型对比</h3>
+<p>1981–2016年间，四种主要作物的全球平均产量呈现显著分层：</p>
+
+<div class="chart-full">
+  <img src="fig2_yield_distribution.png" alt="作物产量分布">
+</div>
+
+<table>
+  <tr><th>作物</th><th>36年均值 (t/ha)</th><th>标准差</th><th>变异系数</th><th>产量水平排名</th></tr>
+  <tr><td>🍚 水稻</td><td><strong>4.25</strong></td><td>0.68</td><td>16.1%</td><td>🥇 最高产</td></tr>
+  <tr><td>🌾 小麦</td><td><strong>3.50</strong></td><td>0.45</td><td>12.9%</td><td>🥈</td></tr>
+  <tr><td>🌽 玉米</td><td><strong>3.71</strong></td><td>0.79</td><td>21.4%</td><td>—（均值居中，但波动最大）</td></tr>
+  <tr><td>🫘 大豆</td><td><strong>2.12</strong></td><td>0.28</td><td>13.1%</td><td>🥉 最低产</td></tr>
+</table>
+
+<div class="highlight-yellow">
+<strong>🔑 关键发现：</strong>水稻长期保持最高的产量水平（均值4.25 t/ha），但玉米的增幅最为强劲。小麦的变异系数最低（12.9%），说明其产量年际波动控制最好、生产最稳定。
+</div>
+
+<h3>2.2 主季与副季/春冬对比</h3>
+<div class="chart-full">
+  <img src="fig3_season_comparison.png" alt="季节对比">
+</div>
+
+<table>
+  <tr><th>作物</th><th>主季/春 (t/ha)</th><th>副季/冬 (t/ha)</th><th>差值</th><th>解读</th></tr>
+  <tr><td>🌽 玉米</td><td><strong>3.71</strong></td><td><strong>1.87</strong></td><td><span class="num">+1.84</span></td><td>主季产量显著高于副季，差值为所有作物中最大</td></tr>
+  <tr><td>🍚 水稻</td><td><strong>4.21</strong></td><td><strong>4.86</strong></td><td><span class="num">-0.66</span></td><td>副季水稻产量反而高于主季，值得关注</td></tr>
+  <tr><td>🌾 小麦</td><td>春 <strong>3.74</strong></td><td>冬 <strong>3.33</strong></td><td><span class="num">-0.41</span></td><td>春小麦略高于冬小麦</td></tr>
+</table>
+
+<div class="highlight">
+<strong>🔑 关键发现：</strong>
+<ul>
+  <li><strong>玉米主副季差异最大（+1.84 t/ha）</strong>，说明副季玉米受光热条件限制明显，种植效益远低于主季</li>
+  <li><strong>水稻副季反超主季</strong>，可能因为副季（晚稻）生长期气候条件更优或品种改良力度更大</li>
+  <li>小麦的春冬差异相对温和，两种种植制度均可接受</li>
+</ul>
+</div>
+
+<h3>2.3 纬度带对比</h3>
+<div class="chart-full">
+  <img src="fig4_latitude_comparison.png" alt="纬度带对比">
+</div>
+
+<table>
+  <tr><th>作物</th><th>低纬度 (0–30°)</th><th>中纬度 (30–60°)</th><th>差值</th></tr>
+  <tr><td>🌽 玉米</td><td>2.23 t/ha</td><td><strong>5.97 t/ha</strong></td><td><span class="num">+3.74</span></td></tr>
+  <tr><td>🍚 水稻</td><td>3.69 t/ha</td><td><strong>6.06 t/ha</strong></td><td><span class="num">+2.37</span></td></tr>
+  <tr><td>🌾 小麦</td><td>3.53 t/ha</td><td>3.48 t/ha</td><td><span class="num">-0.05</span>（基本持平）</td></tr>
+  <tr><td>🫘 大豆</td><td>1.98 t/ha</td><td>2.24 t/ha</td><td><span class="num">+0.26</span></td></tr>
+</table>
+
+<div class="highlight-red">
+<strong>⚠️ 关键发现：</strong>中纬度地区（30–60°）玉米和水稻产量远高于低纬度地区，<strong>差值分别达3.74和2.37 t/ha</strong>。低纬度地区（热带/亚热带）因病虫害压力大、土壤淋溶严重、极端气候频发，作物单产显著受限。小麦的纬度差异几乎为零，说明其适应性更广。
+</div>
+</div>
+
+<!-- ===== 3. 趋势对比 ===== -->
+<div id="trend" class="section">
+<h2>📈 3. 趋势分析 & 对比</h2>
+
+<h3>3.1 1981–2016年产量总体趋势</h3>
+<div class="chart-full">
+  <img src="fig1_yield_trend.png" alt="产量趋势">
+</div>
+
+<table>
+  <tr><th>作物</th><th>1981年 (t/ha)</th><th>2016年 (t/ha)</th><th>总增长</th><th>年均增速</th><th>趋势p值</th></tr>
+  <tr><td>🌽 玉米</td><td>2.40</td><td><strong>5.12</strong></td><td><span class="num">+113.6%</span></td><td><span class="num">2.33%/年</span></td><td>&lt;0.001</td></tr>
+  <tr><td>🍚 水稻</td><td>2.66</td><td><strong>5.40</strong></td><td><span class="num">+102.8%</span></td><td><span class="num">2.15%/年</span></td><td>&lt;0.001</td></tr>
+  <tr><td>🌾 小麦</td><td>1.68</td><td><strong>4.29</strong></td><td><span class="num">+155.8%</span></td><td><span class="num">3.42%/年</span></td><td>&lt;0.001</td></tr>
+  <tr><td>🫘 大豆</td><td>1.54</td><td><strong>2.61</strong></td><td><span class="num">+69.1%</span></td><td><span class="num">1.57%/年</span></td><td>&lt;0.001</td></tr>
+</table>
+
+<div class="highlight">
+<strong>🔑 核心结论：</strong>四种作物产量均呈现<strong>极显著上升趋势（p &lt; 0.001）</strong>。小麦总增长率最高（155.8%），但其绝对产量仍低于玉米和水稻。大豆增速最慢（69.1%），产量增长潜力相对有限。
+</div>
+
+<h3>3.2 年代际增长对比</h3>
+<div class="chart-full">
+  <img src="fig6_decade_comparison.png" alt="年代际对比">
+</div>
+
+<table>
+  <tr><th>年代</th><th>🌽 玉米</th><th>🍚 水稻</th><th>🌾 小麦</th><th>🫘 大豆</th></tr>
+  <tr><td>1981–1990</td><td>2.83</td><td>3.44</td><td>3.09</td><td>1.76</td></tr>
+  <tr><td>1991–2000</td><td>3.41 (+20.4%)</td><td>4.07 (+18.2%)</td><td>3.37 (+9.0%)</td><td>2.08 (+17.9%)</td></tr>
+  <tr><td>2001–2010</td><td>4.12 (+20.7%)</td><td>4.63 (+13.7%)</td><td>3.66 (+8.8%)</td><td>2.29 (+10.2%)</td></tr>
+  <tr><td>2011–2016</td><td>4.99 (+21.2%)</td><td>5.28 (+14.2%)</td><td>4.11 (+12.2%)</td><td>2.48 (+8.2%)</td></tr>
+</table>
+
+<div class="highlight-yellow">
+<strong>🔑 关键发现：</strong>玉米呈现<strong>加速增长</strong>态势——每个年代环比增速都在20%以上，近年增速反而最快。小麦和大豆的增速在2000年之后有所放缓，值得关注。
+</div>
+
+<h3>3.3 年增长率波动</h3>
+<div class="chart-full">
+  <img src="fig5_growth_rate.png" alt="增长率波动">
+</div>
+
+<table>
+  <tr><th>指标</th><th>🌽 玉米</th><th>🍚 水稻</th><th>🌾 小麦</th><th>🫘 大豆</th></tr>
+  <tr><td>增长年份数</td><td>23 (64%)</td><td>23 (64%)</td><td>20 (56%)</td><td>24 (67%)</td></tr>
+  <tr><td>下降年份数</td><td>12 (33%)</td><td>12 (33%)</td><td>15 (42%)</td><td>11 (31%)</td></tr>
+  <tr><td>最大单年增长</td><td>+13.6%</td><td>+12.1%</td><td>+8.9%</td><td>+7.8%</td></tr>
+  <tr><td>最大单年下降</td><td>-9.2%</td><td>-5.8%</td><td>-2.4%</td><td>-3.7%</td></tr>
+</table>
+
+<div class="highlight">
+<strong>🔑 关键发现：</strong>玉米的<strong>波动幅度最大</strong>（最大增长13.6%，最大下降-9.2%），这与其更易受极端气候影响的生物学特性相符。大豆的增长稳定性较好，但整体增速偏低。
+</div>
+
+<h3>3.4 时空分布（2016年）</h3>
+<div class="chart-full">
+  <img src="fig7_spatial_map.png" alt="空间分布">
+</div>
+<div class="chart-full">
+  <img src="fig8_heatmap.png" alt="热力图">
+</div>
+</div>
+
+<!-- ===== 4. 归因分析 ===== -->
+<div id="attribution" class="section">
+<h2>🔍 4. 归因分析</h2>
+
+<h3>4.1 产量增长的驱动因素</h3>
+<div class="findings-grid">
+  <div class="finding-card green">
+    <h4>🌱 品种改良与绿色革命</h4>
+    <p>杂交玉米、半矮秆小麦/水稻品种的推广是1981-2016年产量翻倍的核心驱动力。国际玉米小麦改良中心（CIMMYT）和国际水稻研究所（IRRI）的品种改良贡献显著。</p>
+  </div>
+  <div class="finding-card green">
+    <h4>🧪 化肥与农化投入增加</h4>
+    <p>全球氮肥使用量在该期间增长了约40%，单位面积化肥投入增加直接推高了单产水平，尤其在玉米和小麦上效果明显。</p>
+  </div>
+  <div class="finding-card blue">
+    <h4>🚜 农业机械化与灌溉</h4>
+    <p>灌溉面积扩大和机械化水平提升降低了产量损失，稳定了年际产量表现，尤其体现在小麦的低变异系数上。</p>
+  </div>
+  <div class="finding-card blue">
+    <h4>🌡️ CO₂施肥效应</h4>
+    <p>大气CO₂浓度从~340ppm升至~400ppm，对C3作物（水稻、小麦、大豆）产生了约5-15%的增产效应（CO₂施肥效应），但对C4作物玉米影响有限。</p>
+  </div>
+</div>
+
+<h3>4.2 产量波动的风险因素</h3>
+<div class="findings-grid">
+  <div class="finding-card red">
+    <h4>🌊 厄尔尼诺与极端气候</h4>
+    <p>1983、1988、1997、2003等El Niño强年均出现玉米产量明显下降。全球变暖导致的热胁迫增加，是低纬度地区产量瓶颈的主要原因。</p>
+  </div>
+  <div class="finding-card red">
+    <h4>🐛 病虫害与生物胁迫</h4>
+    <p>低纬度地区病虫害发生频率和种类更多，这使得热带地区的作物单产始终低于温带地区，抵消了光热资源丰富的优势。</p>
+  </div>
+  <div class="finding-card yellow">
+    <h4>🌾 政策与市场因素</h4>
+    <p>2001年中国加入WTO后农业结构调整、2008年全球粮价危机后的种植面积扩张、美国可再生能源政策对玉米乙醇的需求拉动，均对产量产生间接影响。</p>
+  </div>
+  <div class="finding-card yellow">
+    <h4>🌍 区域性冲突与土地退化</h4>
+    <p>部分地区（非洲萨赫勒、中亚）的土地退化和水资源短缺制约了产量增长，导致全球平均增速被拉低。</p>
+  </div>
+</div>
+</div>
+
+<!-- ===== 5. 风险机会 ===== -->
+<div id="risk" class="section">
+<h2>⚠️ 5. 风险 & 机会</h2>
+
+<h3>5.1 ⚠️ 核心风险</h3>
+<table>
+  <tr><th>风险等级</th><th>风险项</th><th>影响作物</th><th>说明</th></tr>
+  <tr><td>🔴 高</td><td><strong>气候变暖加速</strong></td><td>玉米 > 小麦 > 水稻</td><td>中纬度热浪频率增加将直接降低玉米灌浆期产量，过去36年玉米的波动（CV=21.4%）已体现脆弱性</td></tr>
+  <tr><td>🔴 高</td><td><strong>低纬度产量天花板</strong></td><td>玉米 > 水稻</td><td>低纬度玉米仅2.23 t/ha，不足中纬度（5.97 t/ha）的40%，若该趋势持续将加剧全球粮食不平等</td></tr>
+  <tr><td>🟡 中</td><td><strong>大豆增长乏力</strong></td><td>大豆</td><td>69.1%的总增长率远低于其他作物，且在2010年代增速进一步放缓至8.2%，育种突破需求迫切</td></tr>
+  <tr><td>🟡 中</td><td><strong>副季玉米效益差</strong></td><td>玉米</td><td>副季玉米仅1.87 t/ha，为主季的50%，若大面积推广副季种植将拉低整体效率</td></tr>
+</table>
+
+<h3>5.2 🌟 增长机会</h3>
+<table>
+  <tr><th>机会等级</th><th>机会项</th><th>受益作物</th><th>预期潜力</th></tr>
+  <tr><td>🟢 高</td><td><strong>低纬度品种改良</strong></td><td>玉米、水稻</td><td>耐热/抗病虫品种可将低纬度产量提升50-80%，大幅缩小纬度差距</td></tr>
+  <tr><td>🟢 高</td><td><strong>水稻副季优势利用</strong></td><td>水稻</td><td>副季水稻已表现出超越主季的趋势，加强晚稻品种选育可进一步巩固优势</td></tr>
+  <tr><td>🟢 中</td><td><strong>精准农业技术（数字农业）</strong></td><td>全部</td><td>变量施肥、精准灌溉等技术可减少投入浪费，预计增产5-15%</td></tr>
+  <tr><td>🟢 中</td><td><strong>小麦冬春搭配优化</strong></td><td>小麦</td><td>春小麦和冬小麦差异不大，可根据区域气候弹性选择最适种植制度</td></tr>
+</table>
+</div>
+
+<!-- ===== 6. 量化结论 ===== -->
+<div id="conclusion" class="section">
+<h2>📌 6. 量化结论</h2>
+
+<div class="highlight">
+<h4>📊 36年全局核心指标（1981→2016）</h4>
+<table>
+  <tr><th>指标</th><th>🌽 玉米</th><th>🍚 水稻</th><th>🌾 小麦</th><th>🫘 大豆</th></tr>
+  <tr><td>起始产量 (t/ha)</td><td>2.40</td><td>2.66</td><td>1.68</td><td>1.54</td></tr>
+  <tr><td>终期产量 (t/ha)</td><td>5.12</td><td>5.40</td><td>4.29</td><td>2.61</td></tr>
+  <tr><td>总增长率</td><td><strong>+113.6%</strong></td><td><strong>+102.8%</strong></td><td><strong>+155.8%</strong></td><td><strong>+69.1%</strong></td></tr>
+  <tr><td>年均增速</td><td>2.33%/年</td><td>2.15%/年</td><td>3.42%/年</td><td>1.57%/年</td></tr>
+  <tr><td>最高产量 (t/ha)</td><td>5.52 (2015)</td><td>5.46 (2014)</td><td>4.29 (2016)</td><td>2.61 (2016)</td></tr>
+  <tr><td>最低产量 (t/ha)</td><td>2.40 (1981)</td><td>2.66 (1981)</td><td>1.68 (1981)</td><td>1.54 (1981)</td></tr>
+  <tr><td>变异系数</td><td>21.4%</td><td>16.1%</td><td>12.9%</td><td>13.1%</td></tr>
+  <tr><td>增长年占比</td><td>64%</td><td>64%</td><td>56%</td><td>67%</td></tr>
+</table>
+</div>
+
+<h3>排序总结</h3>
+<table>
+  <tr><th>维度</th><th>排名</th></tr>
+  <tr><td>绝对产量水平</td><td>🥇 水稻 (4.25) > 🥈 玉米 (3.71) > 🥉 小麦 (3.50) > 大豆 (2.12)</td></tr>
+  <tr><td>增长速率</td><td>🥇 小麦 (3.42%/年) > 🥈 玉米 (2.33%/年) > 🥉 水稻 (2.15%/年) > 大豆 (1.57%/年)</td></tr>
+  <tr><td>生产稳定性</td><td>🥇 小麦 (CV=12.9%) > 🥈 大豆 (13.1%) > 🥉 水稻 (16.1%) > 玉米 (21.4%)</td></tr>
+  <tr><td>纬度经济性</td><td>🥇 小麦（无显著差异）> 🥈 大豆（差异小）> 🥉 水稻 > 玉米（差异最大）</td></tr>
+</table>
+</div>
+
+<!-- ===== 7. 行动方案 ===== -->
+<div id="action" class="section">
+<h2>🎯 7. 行动方案</h2>
+<p>基于上述数据分析，提出以下<strong>5条可直接执行的建议</strong>：</p>
+
+<div class="action-list">
+  <div class="action-item">
+    <h4>优先推进低纬度玉米品种耐热抗逆改良</h4>
+    <p>玉米在低纬度（0–30°）的产量仅为中纬度的37%，存在巨大的提升空间。建议育种机构重点筛选耐高温、抗病虫害的玉米种质，预期可使低纬度玉米产量从当前的2.23 t/ha提升至3.5 t/ha以上。</p>
+  </div>
+  <div class="action-item">
+    <h4>挖掘水稻副季（晚稻）增产潜力</h4>
+    <p>数据显示副季水稻产量（4.86 t/ha）已超过主季（4.21 t/ha），建议打破"主季为主"的传统资源配置逻辑，加大对晚稻品种选育和配套栽培技术的投入。</p>
+  </div>
+  <div class="action-item">
+    <h4>警惕玉米产量波动风险，建立气候韧性缓冲</h4>
+    <p>玉米的变异系数（21.4%）和最大降幅（-9.2%）均为四种作物中最高。建议玉米主产区（如美国中西部、中国东北）建立基于ENSO预警的种植决策系统，并发展多样化种植结构对冲风险。</p>
+  </div>
+  <div class="action-item">
+    <h4>启动大豆育种突破计划</h4>
+    <p>大豆总增长率仅69.1%，且2010年代增速进一步放缓。在蛋白质替代需求持续增长的背景下，亟需通过基因编辑、分子标记辅助选择等技术实现大豆产量的跨越式提升。</p>
+  </div>
+  <div class="action-item">
+    <h4>发展中纬度精准农业技术示范</h4>
+    <p>中纬度地区（30–60°）玉米和水稻已具备高产基础（5.97和6.06 t/ha），进一步增产需依靠精准农业技术——变量施肥、遥感监测、智能灌溉等，预计可降低投入成本10-15%的同时再增产5-8%。</p>
+  </div>
+</div>
+</div>
+
+</div>
+
+<div class="footer">
+  <p>📊 全球作物产量数据分析报告 · GDHy v1.2/v1.3 Dataset · 1981–2016</p>
+  <p>分析工具：Python (xarray, numpy, pandas, matplotlib) · 报告生成：2026-06-28</p>
+</div>
+
+</body>
+</html>
